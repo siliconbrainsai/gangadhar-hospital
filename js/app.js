@@ -16,9 +16,82 @@
   const formFeedback = document.getElementById("form-feedback");
   const downloadVcardBtn = document.getElementById("download-vcard-btn");
   const footerYear = document.getElementById("footer-year");
+  const scrollProgress = document.getElementById("scroll-progress");
 
   if (footerYear) {
     footerYear.textContent = String(new Date().getFullYear());
+  }
+
+  // Scroll progress bar
+  function updateScrollProgress() {
+    if (!scrollProgress) return;
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    scrollProgress.style.width = `${percent}%`;
+  }
+
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  // Animated stat counters (for numeric values like 10, 2, 1)
+  document.querySelectorAll(".stat-item__value").forEach((el) => {
+    const raw = el.textContent.trim();
+    const target = Number(raw);
+    if (!Number.isFinite(target) || target <= 1) return;
+
+    const duration = 900;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = raw;
+      }
+    }
+
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  });
+
+  // Scroll reveal animations with staggered delays
+  const revealGroups = [
+    document.querySelectorAll(".section-header"),
+    document.querySelectorAll(".profile-bio, .info-card"),
+    document.querySelectorAll(".dept-card"),
+    document.querySelectorAll(".step-card"),
+    document.querySelectorAll(".form-card, .detail-card"),
+  ];
+
+  const revealTargets = [];
+  revealGroups.forEach((group) => {
+    group.forEach((el, idx) => {
+      el.classList.add("reveal");
+      el.style.setProperty("--reveal-delay", `${Math.min(idx * 65, 390)}ms`);
+      revealTargets.push(el);
+    });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    revealTargets.forEach((el) => observer.observe(el));
+  } else {
+    revealTargets.forEach((el) => el.classList.add("is-visible"));
   }
 
   // Mobile navigation toggle

@@ -699,13 +699,13 @@ a.detail-card:hover {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
 .dept-card:hover {
   border-color: var(--color-teal);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
 }
 
 .dept-card--highlight {
@@ -723,6 +723,12 @@ a.detail-card:hover {
 .dept-card__icon {
   font-size: 1.8rem;
   margin-bottom: 10px;
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dept-card:hover .dept-card__icon {
+  transform: scale(1.18) rotate(-4deg);
 }
 
 .dept-card__title {
@@ -740,6 +746,11 @@ a.detail-card:hover {
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.dept-card:hover .dept-card__cta {
+  transform: translateX(4px);
 }
 
 .dept-card__cta:hover {
@@ -767,6 +778,13 @@ a.detail-card:hover {
   border-radius: var(--radius-md);
   padding: 26px;
   box-shadow: var(--shadow-sm);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-teal);
 }
 
 .step-card__num {
@@ -780,6 +798,12 @@ a.detail-card:hover {
   font-weight: 700;
   font-size: 0.9rem;
   margin-bottom: 14px;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.step-card:hover .step-card__num {
+  background: var(--color-teal);
+  transform: scale(1.1);
 }
 
 .step-card__title {
@@ -923,11 +947,141 @@ a.detail-card:hover {
 }
 
 .fab--whatsapp {
+  position: relative;
   background: var(--color-whatsapp);
+}
+
+.fab--whatsapp::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(22, 163, 74, 0.55);
+  animation: whatsappPulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  pointer-events: none;
 }
 
 .fab--call {
   background: var(--color-navy);
+}
+
+/* ==========================================================================
+   Animations & Scroll Effects
+   ========================================================================== */
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 999;
+  background: linear-gradient(90deg, var(--color-teal), var(--color-gold), var(--color-navy));
+  transition: width 0.08s linear;
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes whatsappPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+.hero__content .eyebrow {
+  animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero__title {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.hero__subtitle {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.hero__description {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.hero__actions {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+}
+
+.profile-card {
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both,
+    floatGentle 6s ease-in-out 1s infinite;
+}
+
+.stat-item {
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.stat-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-teal);
+  background: #fff;
+}
+
+/* Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Responsive */
