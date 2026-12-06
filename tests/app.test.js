@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { createAppServer } = require("../server");
+const vercelHealthHandler = require("../api/health");
+const vercelEnquiriesHandler = require("../api/enquiries");
 
 function startTestServer() {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "sunstar-test-"));
@@ -148,4 +150,40 @@ test("Static server serves Sunstar logo (.webp) and WhatsApp profile image (.jpe
   } finally {
     await ctx.cleanup();
   }
+});
+
+test("Vercel serverless handlers /api/health and /api/enquiries work properly", () => {
+  const createMockRes = () => {
+    const res = { statusCode: 200, body: null };
+    res.status = (code) => {
+      res.statusCode = code;
+      return res;
+    };
+    res.json = (payload) => {
+      res.body = payload;
+      return res;
+    };
+    return res;
+  };
+
+  const healthRes = createMockRes();
+  vercelHealthHandler({ method: "GET" }, healthRes);
+  assert.equal(healthRes.statusCode, 200);
+  assert.equal(healthRes.body.status, "ok");
+
+  const enquiryRes = createMockRes();
+  vercelEnquiriesHandler(
+    {
+      method: "POST",
+      body: {
+        name: "Sita Devi",
+        department: "Gynecology",
+        message: "OPD timings enquiry",
+      },
+    },
+    enquiryRes
+  );
+  assert.equal(enquiryRes.statusCode, 201);
+  assert.equal(enquiryRes.body.success, true);
+  assert.ok(enquiryRes.body.whatsappUrl.startsWith("https://wa.me/917799770357?text="));
 });
