@@ -2,9 +2,8 @@
   "name": "sunstar-hospitals-gangadhar-connect",
   "version": "1.0.0",
   "description": "End-to-end digital hospital connect web application for G. Gangadhar, Marketing Executive at Sunstar Hospitals, Rajahmundry.",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "serve": "node server.js",
     "test": "node --test tests/app.test.js"
   },
   "keywords": [
